@@ -232,7 +232,9 @@ def detectar_conflictos(
             ))
 
         # Conflicto de tutor
-        if clave_texto(a.tutor) == clave_texto(b.tutor):
+        tutor_a = clave_texto(a.tutor)
+        tutor_b = clave_texto(b.tutor)
+        if tutor_a not in ("", "-") and tutor_a == tutor_b:
 
             alertas.append(crear_alerta(
                 "CONFLICTO_TUTOR",
