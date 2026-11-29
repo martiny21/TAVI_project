@@ -81,3 +81,19 @@ def test_serializacion_json():
 
     assert resultado["fecha"] == "2026-09-23"
     assert resultado["hora_inicio"] == "11:25:00"
+
+
+def test_horario_invertido_con_semana_negativa():
+    datos = datos_taller()
+    datos.update(semana=-1, hora_fin="10:00")
+    with pytest.raises(ValidationError) as exc:
+        Taller(**datos)
+    assert {e["loc"] for e in exc.value.errors()} == {("semana",), ("hora_fin",)}
+
+
+@pytest.mark.parametrize("campo", ["hora_inicio", "hora_fin"])
+def test_horario_con_zona_horaria_rechazado(campo):
+    datos = datos_taller()
+    datos[campo] = "11:25:00+00:00"
+    with pytest.raises(ValidationError, match="sin zona horaria"):
+        Taller(**datos)

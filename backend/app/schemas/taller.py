@@ -1,7 +1,5 @@
 from datetime import date, time
-from typing import Self
-
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 class Taller(BaseModel):
     model_config = ConfigDict(
@@ -32,11 +30,20 @@ class Taller(BaseModel):
     revision_linktree: str | None = None
 
 
-    @model_validator(mode="after")
-    def validar_horario(self) -> Self:
-        if self.hora_fin <= self.hora_inicio:
+    @field_validator("hora_inicio", "hora_fin")
+    @classmethod
+    def validar_hora_local(cls, valor: time) -> time:
+        if valor.tzinfo is not None:
+            raise ValueError("El horario debe ser local, sin zona horaria.")
+        return valor
+
+    @field_validator("hora_fin")
+    @classmethod
+    def validar_horario(cls, valor: time, info: ValidationInfo) -> time:
+        # hora_inicio se declara antes de hora_fin y ya fue validada.
+        inicio = info.data.get("hora_inicio")
+        if inicio is not None and valor <= inicio:
             raise ValueError(
                 "La hora de término debe ser posterior a la de inicio."
-                )
-        
-        return self
+            )
+        return valor
