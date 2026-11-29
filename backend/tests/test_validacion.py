@@ -274,3 +274,16 @@ def test_no_modificar_talleres():
     evaluar(r)
 
     assert r["taller"].model_dump() == antes
+
+
+@pytest.mark.parametrize('tutor', [None, '', '   ', '-'])
+def test_tutores_desconocidos_no_colisionan(tutor):
+    a = registro()
+    b = registro(3, nombre='Taller B', sala='Sala 13')
+
+    # model_copy(update=...) no revalida: simula una entrada
+    # que eludió Pydantic para comprobar la defensa en el servicio.
+    a['taller'] = a['taller'].model_copy(update={'tutor': tutor})
+    b['taller'] = b['taller'].model_copy(update={'tutor': tutor})
+
+    assert 'CONFLICTO_TUTOR' not in codigos(evaluar(a, b))
